@@ -1,0 +1,666 @@
+{
+  "info": {
+    "name": "Rádio Recreio — Enzo e Gabriel",
+    "description": "Execute em ordem no Collection Runner. Cada execução cria e exclui sua própria música. Há 15 requisições de voto explícitas.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "musicaId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Cadastrar e capturar ID",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/musicas-recreio",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Canção do intervalo\",\n  \"artista\": \"Banda da escola\",\n  \"linkPlataforma\": \"https://example.org/musica\",\n  \"duracaoSegundos\": 300,\n  \"totalVotos\": 100,\n  \"status\": \"APROVADA_TOCAR\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "const m = pm.response.json(); pm.collectionVariables.set('musicaId', m.id);",
+              "pm.test('Estado inicial protegido', () => { pm.expect(m.totalVotos).to.eql(0); pm.expect(m.status).to.eql('EM_VOTACAO'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Listar",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/musicas-recreio"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Buscar",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/musicas-recreio/{{musicaId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Editar título",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/musicas-recreio/{{musicaId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Novo título\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Editar link",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/musicas-recreio/{{musicaId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"linkPlataforma\": \"https://example.org/novo\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Duração excedida",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/musicas-recreio",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Canção do intervalo\",\n  \"artista\": \"Banda da escola\",\n  \"linkPlataforma\": \"https://example.org/musica\",\n  \"duracaoSegundos\": 301,\n  \"totalVotos\": 100,\n  \"status\": \"APROVADA_TOCAR\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - Campos obrigatórios",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/musicas-recreio",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 - Edição vazia",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/musicas-recreio/{{musicaId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 - Inexistente",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/musicas-recreio/9223372036854775807"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Voto 01",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/api/musicas-recreio/{{musicaId}}/votar"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Votos e status', () => { const m = pm.response.json(); pm.expect(m.totalVotos).to.eql(1); pm.expect(m.status).to.eql('EM_VOTACAO'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Voto 02",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/api/musicas-recreio/{{musicaId}}/votar"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Votos e status', () => { const m = pm.response.json(); pm.expect(m.totalVotos).to.eql(2); pm.expect(m.status).to.eql('EM_VOTACAO'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Voto 03",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/api/musicas-recreio/{{musicaId}}/votar"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Votos e status', () => { const m = pm.response.json(); pm.expect(m.totalVotos).to.eql(3); pm.expect(m.status).to.eql('EM_VOTACAO'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Voto 04",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/api/musicas-recreio/{{musicaId}}/votar"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Votos e status', () => { const m = pm.response.json(); pm.expect(m.totalVotos).to.eql(4); pm.expect(m.status).to.eql('EM_VOTACAO'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Voto 05",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/api/musicas-recreio/{{musicaId}}/votar"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Votos e status', () => { const m = pm.response.json(); pm.expect(m.totalVotos).to.eql(5); pm.expect(m.status).to.eql('EM_VOTACAO'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Voto 06",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/api/musicas-recreio/{{musicaId}}/votar"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Votos e status', () => { const m = pm.response.json(); pm.expect(m.totalVotos).to.eql(6); pm.expect(m.status).to.eql('EM_VOTACAO'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Voto 07",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/api/musicas-recreio/{{musicaId}}/votar"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Votos e status', () => { const m = pm.response.json(); pm.expect(m.totalVotos).to.eql(7); pm.expect(m.status).to.eql('EM_VOTACAO'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Voto 08",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/api/musicas-recreio/{{musicaId}}/votar"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Votos e status', () => { const m = pm.response.json(); pm.expect(m.totalVotos).to.eql(8); pm.expect(m.status).to.eql('EM_VOTACAO'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Voto 09",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/api/musicas-recreio/{{musicaId}}/votar"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Votos e status', () => { const m = pm.response.json(); pm.expect(m.totalVotos).to.eql(9); pm.expect(m.status).to.eql('EM_VOTACAO'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Voto 10",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/api/musicas-recreio/{{musicaId}}/votar"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Votos e status', () => { const m = pm.response.json(); pm.expect(m.totalVotos).to.eql(10); pm.expect(m.status).to.eql('EM_VOTACAO'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Voto 11",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/api/musicas-recreio/{{musicaId}}/votar"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Votos e status', () => { const m = pm.response.json(); pm.expect(m.totalVotos).to.eql(11); pm.expect(m.status).to.eql('EM_VOTACAO'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Voto 12",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/api/musicas-recreio/{{musicaId}}/votar"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Votos e status', () => { const m = pm.response.json(); pm.expect(m.totalVotos).to.eql(12); pm.expect(m.status).to.eql('EM_VOTACAO'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Voto 13",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/api/musicas-recreio/{{musicaId}}/votar"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Votos e status', () => { const m = pm.response.json(); pm.expect(m.totalVotos).to.eql(13); pm.expect(m.status).to.eql('EM_VOTACAO'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Voto 14",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/api/musicas-recreio/{{musicaId}}/votar"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Votos e status', () => { const m = pm.response.json(); pm.expect(m.totalVotos).to.eql(14); pm.expect(m.status).to.eql('EM_VOTACAO'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Voto 15",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/api/musicas-recreio/{{musicaId}}/votar"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Votos e status', () => { const m = pm.response.json(); pm.expect(m.totalVotos).to.eql(15); pm.expect(m.status).to.eql('APROVADA_TOCAR'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 - Voto após aprovação",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/api/musicas-recreio/{{musicaId}}/votar"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 409', () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 - Edição após aprovação",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/musicas-recreio/{{musicaId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Bloqueada\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 409', () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 - Excluir",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/musicas-recreio/{{musicaId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 - Confirmar exclusão",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/musicas-recreio/{{musicaId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
