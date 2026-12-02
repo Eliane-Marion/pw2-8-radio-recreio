@@ -1,3 +1,130 @@
+Enzo Arantes e Gabriel Silvestre
+
+# Rádio Recreio — trabalho final
+
+API REST do tema 8, desenvolvida em Java 21, Spring Boot 4.0.10, JPA, Lombok e Bean Validation, com Microsoft SQL Server como banco principal. Branch de avaliação: `enzo-gabriel`.
+
+## Como executar
+
+### 1. Pré-requisitos
+
+- JDK 21 (não apenas JRE 8) e `JAVA_HOME` apontando para ele.
+- SQL Server acessível; SSMS, Azure Data Studio ou outro cliente SQL.
+- O Maven Wrapper está incluído; não é necessário instalar Maven globalmente. A primeira execução precisa de internet.
+
+### 2. Preparar o banco
+
+Crie o banco `EscolaDB` em sua instância SQL Server, selecione-o e execute manualmente [schema.sql](schema.sql). O script cria a tabela e as restrições sem apagar dados; execute apenas uma vez em um banco ainda sem essa tabela.
+
+A aplicação usa `spring.jpa.hibernate.ddl-auto=validate`: ela valida o mapeamento, mas não cria a tabela. A inicialização automática de scripts está desabilitada.
+
+### 3. Configurar a conexão
+
+Defina `DB_USER`, `DB_PASSWORD` e, se necessário, `DB_URL` no ambiente da IDE ou do terminal. Não coloque senhas no Git.
+
+URL padrão: `jdbc:sqlserver://localhost:1433;databaseName=EscolaDB;encrypt=true;trustServerCertificate=false`.
+
+Para SQL Server **local de desenvolvimento** com certificado autoassinado, configure explicitamente `DB_URL` com `trustServerCertificate=true`. Não use essa opção como padrão de produção.
+
+Exemplo no PowerShell (substitua a senha local):
+
+```powershell
+$env:DB_USER = 'sa'
+$env:DB_PASSWORD = '<sua-senha-local>'
+$env:DB_URL = 'jdbc:sqlserver://localhost:1433;databaseName=EscolaDB;encrypt=true;trustServerCertificate=true'
+.\mvnw.cmd spring-boot:run
+```
+
+No Linux/Git Bash, com as variáveis já configuradas:
+
+```bash
+./mvnw spring-boot:run
+```
+
+A API fica em `http://localhost:8080/api/musicas-recreio`. Não há interface gráfica: o enunciado pede backend e cliente HTTP.
+
+## Ambiente local homologado neste computador
+
+SQL Server 2025 Express instalado na instância `SQLEXPRESS`, banco `EscolaDB`, TCP somente em `127.0.0.1:1433`. A autenticação usa a conta Windows atual, sem senha SQL salva. O schema já foi executado: não tente criar novamente a tabela.
+
+Para iniciar com as ferramentas portáteis preparadas neste computador, execute na raiz do projeto:
+
+```powershell
+& 'C:\Users\ENZO\.claude\radio-tools\jdk-download\jdk-21.0.13.1+2\bin\java.exe' '-Djava.library.path=C:\Users\ENZO\.claude\radio-tools\sql-auth' -jar '.\target\radio-recreio-0.0.1-SNAPSHOT.jar' '--spring.datasource.url=jdbc:sqlserver://127.0.0.1:1433;databaseName=EscolaDB;encrypt=true;trustServerCertificate=true;integratedSecurity=true' '--spring.datasource.username=' '--spring.datasource.password=' '--server.address=127.0.0.1'
+```
+
+Esse comando é específico deste computador. Em outra máquina, configure o JDK, SQL Server e a DLL de autenticação Windows correspondente à versão do driver (13.2.1 x64 neste build), ou use autenticação SQL pelas variáveis já descritas. Não inicie uma segunda cópia se a porta 8080 já estiver em uso.
+
+Homologação concluída: 15 testes H2, 28 cenários HTTP no SQL Server e teste de 20 votos simultâneos (15 aceitos e 5 conflitos, sem perda de votos). Detalhes e limitações em [VERIFICACAO.md](VERIFICACAO.md).
+
+## Rotas implementadas
+
+| Método | Caminho após `/api/musicas-recreio` | Resultado |
+|---|---|---|
+| GET | vazio | 200, lista de músicas |
+| GET | `/{id}` | 200, música; 404 se inexistente |
+| POST | vazio | 201 e Location, cadastro |
+| PUT | `/{id}` | 200, edição de título e/ou link antes da aprovação |
+| DELETE | `/{id}` | 204 sem corpo |
+| POST | `/{id}/votar` | 200, voto e eventual aprovação |
+
+Cadastro:
+
+```json
+{
+  "titulo": "Canção do intervalo",
+  "artista": "Banda da escola",
+  "linkPlataforma": "https://example.org/musica",
+  "duracaoSegundos": 240
+}
+```
+
+- Título, artista e link são obrigatórios; título/artista têm até 200 caracteres e link até 1000.
+- A duração deve estar entre 1 e 300 segundos. O limite inferior é uma validação adicional de coerência.
+- Todo cadastro começa com zero votos e `EM_VOTACAO`. Campos de ID, votos e status enviados pelo cliente são ignorados.
+- A edição recebe título e/ou link; campos ausentes ou nulos são preservados. Valores em branco, tamanhos excedidos e edição sem campos alteráveis retornam 400. Outros atributos nunca são alterados por essa rota.
+- O 15º voto muda o status para `APROVADA_TOCAR`. Novos votos e edições em música aprovada retornam 409.
+- `REJEITADA` faz parte do domínio, mas o enunciado não define rota de rejeição. Não recebe votos; pode ser editada por ainda não estar aprovada.
+- A votação e a edição usam transações e bloqueio pessimista por música. Não há identificação de votantes nem limite por pessoa, pois isso não foi solicitado.
+- JSON/entrada inválida: 400; música inexistente: 404; conflito de estado: 409. As respostas de erro contêm `status`, `mensagem` e `campos`.
+
+## Testar
+
+Windows:
+
+```powershell
+.\mvnw.cmd clean verify
+```
+
+Linux/Git Bash:
+
+```bash
+./mvnw clean verify
+```
+
+Os testes de integração HTTP com MockMvc usam H2 **somente no perfil test**, sem exigir SQL Server ou senha. H2 é dependência de teste, não uma alternativa silenciosa ao banco principal. O perfil test usa `create-drop` e não executa o DDL Microsoft.
+
+**Limitação:** testes H2 não validam o script SQL Server, certificados JDBC, collation ou os bloqueios na instância real. A homologação SQL Server exige executar o schema, iniciar a aplicação com `validate` e rodar a coleção contra ela.
+
+Importe [a coleção Postman](postman/radio-recreio.postman_collection.json) e execute em ordem no Collection Runner. São 28 requisições, incluindo cadastro, edição, 15 votos, conflitos, dados inválidos e exclusão. A variável `baseUrl` começa em `http://localhost:8080`; o ID é capturado automaticamente. Cada execução cria e exclui sua própria música. A coleção inclui assertions, mas sua execução no Postman não é substituída pelos testes MockMvc.
+
+## Correspondência com as aulas
+
+- Aula 1: `schema.sql`, entidade, repositório, conexão e projeto Maven.
+- Aula 2: controlador CRUD e coleção HTTP.
+- Aula 3: voto transacional e aprovação automática.
+- Aula 4: DTOs validados, tratamento de erros e testes de integração.
+
+## Entrega no GitHub
+
+Conta informada: `fl3xzin`. Branch: `enzo-gabriel`. Os nomes da dupla estão na primeira linha.
+
+O fork e a publicação dependem de autenticação segura. Não guardar tokens em URLs, arquivos ou commits. O Pull Request para o repositório da professora deve ser aberto somente no último dia, conforme a orientação de entrega.
+
+---
+
+# Orientações originais da professora
+
 # Guia de Projetos Práticos: Spring Boot API REST com Microsoft SQL Server (1 Entidade)
 
 **Duração Total:** 8 Horas (4 encontros de 2 horas)  
