@@ -52,13 +52,15 @@ Após autorização para executar o Maven Wrapper, `./mvnw clean verify` termino
 
 ## GitHub e entrega
 
-- A cópia local veio do repositório oficial; `origin` ainda aponta para `Eliane-Marion/pw2-8-radio-recreio`.
-- Nenhum fork foi criado nesta preparação. A consulta pública ao endereço esperado em `fl3xzin` retornou 404, sem comprovar se existe repositório privado.
+- Autenticação segura GitHub concluída pelo navegador, com conta `fl3xzin` confirmada.
+- Fork criado e vínculo com o repositório oficial verificado: https://github.com/fl3xzin/pw2-8-radio-recreio.
+- `origin` aponta para o fork de `fl3xzin`; `upstream` aponta para `Eliane-Marion/pw2-8-radio-recreio`.
 - Autoria local configurada como Enzo Arantes, usando o endereço privado GitHub `105756368+fl3xzin@users.noreply.github.com`, derivado do ID público confirmado da conta.
 - Commits locais por etapa: `99af4b7` (projeto e persistência), `58a801f` (CRUD e votação), `45a4746` (testes e coleção); documentação registrada em commit próprio.
-- Nenhum push ou Pull Request foi realizado.
+- Branch `enzo-gabriel` publicada no fork por `git push -u origin enzo-gabriel`.
+- Pull Request de entrega ainda não aberto, conforme a orientação de fazê-lo somente no último dia.
 - O token exposto na conversa não foi usado ou salvo no projeto; deve ser revogado pelo titular.
 
 ## Próxima verificação necessária
 
-A compilação, os 15 testes H2, a homologação HTTP no SQL Server e a coleção Postman via Newman já passaram. O banco e a tabela já existem; não executar novamente CREATE TABLE. Concluir o login seguro GitHub pela autorização no navegador, criar o fork correto e publicar a branch da dupla. Abrir o PR apenas no dia de entrega indicado pela professora.
+A compilação, os 15 testes H2, a homologação HTTP no SQL Server e a coleção Postman via Newman já passaram. O banco e a tabela já existem; não executar novamente CREATE TABLE. Login seguro, fork e publicação da branch concluídos. Abrir o PR apenas no dia de entrega indicado pela professora.

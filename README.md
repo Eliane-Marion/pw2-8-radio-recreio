@@ -119,7 +119,9 @@ Importe [a coleção Postman](postman/radio-recreio.postman_collection.json) e e
 
 Conta informada: `fl3xzin`. Branch: `enzo-gabriel`. Os nomes da dupla estão na primeira linha.
 
-O fork e a publicação dependem de autenticação segura. Não guardar tokens em URLs, arquivos ou commits. O Pull Request para o repositório da professora deve ser aberto somente no último dia, conforme a orientação de entrega.
+Fork criado: [fl3xzin/pw2-8-radio-recreio](https://github.com/fl3xzin/pw2-8-radio-recreio). A implementação está publicada na [branch enzo-gabriel](https://github.com/fl3xzin/pw2-8-radio-recreio/tree/enzo-gabriel), com commits por etapa. O remoto `origin` é o fork; `upstream` é o repositório da professora.
+
+Não guardar tokens em URLs, arquivos ou commits. O Pull Request para o repositório da professora ainda não foi aberto: deve ser criado somente no último dia, conforme a orientação de entrega.
 
 ---
 
